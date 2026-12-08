@@ -101,50 +101,46 @@
     </div>
   </div>
 
-  <!-- Navigation Bar (PERFEITA NO CELULAR E NO COMPUTADOR) -->
-  <header class="sticky top-0 z-50 backdrop-blur-xl bg-brand-dark/95 border-b border-brand-border/70 transition-all duration-300">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-1.5 sm:gap-2">
+  <!-- Navigation Bar (CLEAN, OTIMIZADO E PERFEITO NO CELULAR E COMPUTADOR) -->
+  <header class="sticky top-0 z-50 backdrop-blur-xl bg-brand-dark/90 border-b border-brand-border/60 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-2 relative">
       
       <!-- Brand Logo FLINN iPhones -->
-      <a href="/" class="flex items-center gap-1.5 sm:gap-3 group shrink-0">
-        <div class="w-8 h-8 sm:w-11 sm:h-11 rounded-xl overflow-hidden border border-brand-blue/50 p-0.5 bg-black/80 shadow-neon-sm group-hover:border-brand-blue transition-all duration-300 shrink-0 flex items-center justify-center">
+      <a href="/" class="flex items-center gap-2 sm:gap-2.5 group shrink-0">
+        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl overflow-hidden border border-brand-blue/50 p-0.5 bg-black/80 shadow-neon-sm group-hover:border-brand-blue transition-all duration-300 shrink-0 flex items-center justify-center">
           <img src="/assets/flinn-logo.png" alt="FLINN iPhones" class="w-full h-full object-contain rounded-lg group-hover:scale-105 transition-transform duration-300">
         </div>
-        <div class="flex flex-col">
-          <div class="flex items-center gap-1 font-mono font-black text-xs sm:text-xl tracking-wider text-white">
+        <div class="flex flex-col leading-none">
+          <div class="flex items-center gap-1 font-mono font-black text-xs sm:text-lg tracking-wider text-white">
             <span>FLINN</span>
             <span class="text-brand-blue">iPHONES</span>
-            <span class="text-[7px] sm:text-xs px-1 sm:px-1.5 py-0.5 rounded bg-brand-blue/20 text-brand-blue border border-brand-blue/30 font-sans font-semibold tracking-normal">STORE</span>
+            <span class="hidden sm:inline-block text-[9px] px-1.5 py-0.5 rounded bg-brand-blue/15 text-brand-blue border border-brand-blue/30 font-sans font-semibold tracking-normal">STORE</span>
           </div>
-          <span class="text-[7px] sm:text-[10px] text-slate-400 font-medium tracking-widest uppercase">Presidente Prudente • SP</span>
+          <span class="text-[8px] sm:text-[9px] text-slate-400 font-medium tracking-widest uppercase mt-0.5">Presidente Prudente • SP</span>
         </div>
       </a>
 
-      <!-- Desktop Nav Links (Limpo e sem a estrelinha feia no cabeçalho solicitada para remover) -->
-      <nav class="hidden lg:flex items-center gap-6 xl:gap-8 text-xs xl:text-sm font-medium text-slate-300">
-        <a href="#catalogo" class="hover:text-brand-blue transition-colors">Catálogo</a>
-        <a href="#destaques" class="hover:text-brand-blue transition-colors">Apple Watch & Som</a>
-        <a href="#simulador" class="hover:text-brand-blue transition-colors">Trocar Usado</a>
-        <a href="#lancamento-18" class="hover:text-brand-blue transition-colors">iPhone 18 Series</a>
-        <a href="#avaliacoes" class="hover:text-brand-blue transition-colors">Clientes Satisfeitos</a>
-        <a href="/rastreio" class="hover:text-brand-blue transition-colors flex items-center gap-1 text-white font-semibold">
-          <i data-lucide="truck" class="w-3.5 h-3.5 text-brand-blue"></i>
-          <span>Rastrear Pedido</span>
-        </a>
+      <!-- Desktop Nav Links (Clean & Otimizado) -->
+      <nav class="hidden lg:flex items-center gap-1 bg-white/[0.03] border border-white/[0.06] rounded-full px-2 py-1 text-xs font-medium text-slate-300">
+        <a href="#catalogo" class="px-3.5 py-1.5 rounded-full hover:bg-white/[0.06] hover:text-white transition-all">Catálogo</a>
+        <a href="#destaques" class="px-3.5 py-1.5 rounded-full hover:bg-white/[0.06] hover:text-white transition-all">Watch & Som</a>
+        <a href="#simulador" class="px-3.5 py-1.5 rounded-full hover:bg-white/[0.06] hover:text-white transition-all">Trocar Usado</a>
+        <a href="#lancamento-18" class="px-3.5 py-1.5 rounded-full hover:bg-white/[0.06] hover:text-white transition-all">iPhone 18</a>
+        <a href="#avaliacoes" class="px-3.5 py-1.5 rounded-full hover:bg-white/[0.06] hover:text-white transition-all">Clientes</a>
       </nav>
 
-      <!-- Action Buttons (🔒 CADEADO DO PAINEL ADMIN 100% VISÍVEL NO CELULAR E NO COMPUTADOR) -->
-      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+      <!-- Action Buttons (Rastreio no lugar do Admin + Instagram + WhatsApp + Menu 3 Tracinhos com Admin escondido) -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         
-        <!-- 🔒 CADEADO / PAINEL ADMINISTRATIVO (Evidente no celular e no computador) -->
+        <!-- 📦 RASTREAR PEDIDO (no lugar onde ficava o Admin) -->
         <a 
-          href="/admin" 
-          title="Painel Administrativo do Lojista (Emissão de Rastreio)"
-          class="flex items-center gap-1 sm:gap-1.5 px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-brand-blue/20 hover:bg-brand-blue border border-brand-blue/60 text-brand-blue hover:text-white transition-all shadow-neon-sm active:scale-95 shrink-0"
-          aria-label="Painel Administrativo"
+          href="/rastreio" 
+          title="Rastrear Pedido"
+          class="h-8 sm:h-9 flex items-center gap-1.5 px-2.5 sm:px-3.5 rounded-xl bg-brand-blue/15 hover:bg-brand-blue border border-brand-blue/50 text-brand-blue hover:text-white transition-all shadow-neon-sm active:scale-95 shrink-0"
+          aria-label="Rastrear Pedido"
         >
-          <i data-lucide="lock" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-brand-blue shrink-0"></i>
-          <span class="font-mono font-black text-[10px] sm:text-xs tracking-wider">ADMIN</span>
+          <i data-lucide="truck" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
+          <span class="font-mono font-bold text-[10px] sm:text-xs tracking-wide">RASTREIO</span>
         </a>
 
         <!-- 🔗 Instagram Oficial -->
@@ -155,7 +151,8 @@
           rel="noopener noreferrer" 
           title="Instagram Oficial (@flinn.iphones)"
           data-camouflaged-instagram="true"
-          class="flex items-center gap-1.5 p-1.5 sm:px-3 sm:py-2 rounded-xl bg-gradient-to-tr from-pink-500/15 via-purple-500/15 to-orange-500/10 border border-pink-500/40 text-pink-300 hover:text-white hover:border-pink-500/70 transition-all text-xs font-semibold shadow-neon-sm active:scale-95 shrink-0"
+          class="h-8 w-8 sm:h-9 sm:w-9 flex items-center justify-center rounded-xl bg-white/[0.04] border border-pink-500/35 text-pink-300 hover:text-white hover:border-pink-500/70 hover:bg-pink-500/15 transition-all active:scale-95 shrink-0"
+          aria-label="Instagram Oficial"
         >
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
             <defs>
@@ -169,7 +166,6 @@
             </defs>
             <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" fill="url(#ig-grad-header)"/>
           </svg>
-          <span class="hidden md:inline font-bold">Instagram</span>
         </a>
 
         <!-- Botão WhatsApp Direto -->
@@ -180,62 +176,60 @@
           class="h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-xl bg-brand-blue hover:bg-brand-hover text-white font-bold text-xs tracking-wide shadow-neon-sm hover:shadow-neon-blue transition flex items-center justify-center gap-1.5 active:scale-95 shrink-0"
         >
           <i data-lucide="message-circle" class="w-4 h-4 fill-white"></i>
-          <span class="hidden md:inline">WhatsApp</span>
+          <span class="hidden sm:inline">WhatsApp</span>
         </a>
 
-        <!-- Mobile Menu Toggle -->
-        <button id="mobile-menu-btn" class="lg:hidden w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-slate-300 hover:text-white rounded-xl bg-brand-card border border-brand-border shrink-0 focus:outline-none" aria-label="Abrir Menu">
+        <!-- Menu 3 Tracinhos (Visível no Celular e no Computador - Admin escondido aqui dentro) -->
+        <button id="mobile-menu-btn" class="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-slate-300 hover:text-white hover:border-brand-blue/50 rounded-xl bg-white/[0.04] border border-brand-border transition-all shrink-0 focus:outline-none active:scale-95" aria-label="Abrir Menu" title="Menu">
           <i data-lucide="menu" class="w-4 h-4"></i>
         </button>
       </div>
 
-    </div>
-
-    <!-- Mobile Dropdown Menu -->
-    <div id="mobile-menu" class="hidden lg:hidden border-t border-brand-border/70 bg-brand-card/95 backdrop-blur-2xl px-4 py-4 space-y-2.5">
-      
-      <!-- Card Admin Destaque Mobile -->
-      <a href="/admin" class="w-full flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-brand-blue/25 via-blue-500/15 to-transparent border border-brand-blue/60 text-white font-bold text-sm shadow-neon-sm">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-brand-blue text-white flex items-center justify-center shadow-neon-sm shrink-0">
-            <i data-lucide="lock" class="w-4 h-4"></i>
-          </div>
-          <div class="text-left">
-            <div class="text-xs sm:text-sm font-black text-white">Painel Administrativo</div>
-            <div class="text-[10px] text-brand-blue font-mono">Acesso do Lojista (/admin)</div>
-          </div>
-        </div>
-        <span class="text-[10px] font-mono font-bold bg-brand-blue text-white px-2 py-0.5 rounded-full shrink-0">ENTRAR</span>
-      </a>
-
-      <a href="/rastreio" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-black/40 border border-brand-border text-white hover:text-brand-blue font-semibold text-xs">
-        <i data-lucide="truck" class="w-4 h-4 text-brand-blue"></i>
-        <span>Rastrear Minha Encomenda</span>
-      </a>
-      <a href="#catalogo" class="block text-slate-200 hover:text-brand-blue font-medium text-xs py-1.5 px-2">📱 Catálogo Completo</a>
-      <a href="#destaques" class="block text-slate-200 hover:text-brand-blue font-medium text-xs py-1.5 px-2">⌚ Apple Watch Ultra 3 & Som</a>
-      <a href="#simulador" class="block text-slate-200 hover:text-brand-blue font-medium text-xs py-1.5 px-2">🔄 Simular Usado na Troca</a>
-      <a href="#lancamento-18" class="block text-slate-200 hover:text-brand-blue font-medium text-xs py-1.5 px-2">⚡ Lançamento iPhone 18 Series</a>
-      <a href="#avaliacoes" class="block text-slate-200 hover:text-brand-blue font-medium text-xs py-1.5 px-2">⭐ Clientes Satisfeitos (4.7+)</a>
-      <a href="#faq" class="block text-slate-200 hover:text-brand-blue font-medium text-xs py-1.5 px-2">🛡️ Garantia de 1 Ano & Dúvidas</a>
-      
-      <div class="pt-2 flex flex-col gap-2 border-t border-brand-border/60">
-        <a id="mobile-instagram-link" href="https://www.instagram.com/flinn.iphones?stkn=czJxOTVieGU5dXRy&utm_source=qr" target="_blank" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-gradient-to-r from-pink-500/20 to-purple-500/20 text-pink-200 border border-pink-500/40 text-xs font-bold shadow-neon-sm">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
-            <defs>
-              <linearGradient id="ig-grad-header" x1="0%" y1="100%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#f09433"/>
-                <stop offset="25%" stop-color="#e6683c"/>
-                <stop offset="50%" stop-color="#dc2743"/>
-                <stop offset="75%" stop-color="#cc2366"/>
-                <stop offset="100%" stop-color="#bc1888"/>
-              </linearGradient>
-            </defs>
-            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" fill="url(#ig-grad-header)"/>
-          </svg>
-          <span>Instagram Oficial (@flinn.iphones)</span>
+      <!-- Menu Dropdown (3 Tracinhos - Mobile & Desktop) -->
+      <div id="mobile-menu" class="hidden absolute right-3 sm:right-6 lg:right-8 top-full mt-2 w-[calc(100%-1.5rem)] sm:w-72 rounded-2xl border border-brand-border/80 bg-brand-card/95 backdrop-blur-2xl p-3.5 space-y-1.5 shadow-2xl z-50">
+        
+        <a href="/rastreio" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-brand-blue/15 border border-brand-blue/40 text-white hover:bg-brand-blue/25 font-semibold text-xs transition-all">
+          <i data-lucide="truck" class="w-4 h-4 text-brand-blue"></i>
+          <span>Rastrear Minha Encomenda</span>
         </a>
+
+        <div class="py-1 space-y-0.5">
+          <a href="#catalogo" class="flex items-center gap-2 text-slate-200 hover:text-white hover:bg-white/[0.05] rounded-lg font-medium text-xs py-2 px-2.5 transition-colors">📱 Catálogo Completo</a>
+          <a href="#destaques" class="flex items-center gap-2 text-slate-200 hover:text-white hover:bg-white/[0.05] rounded-lg font-medium text-xs py-2 px-2.5 transition-colors">⌚ Apple Watch Ultra 3 & Som</a>
+          <a href="#simulador" class="flex items-center gap-2 text-slate-200 hover:text-white hover:bg-white/[0.05] rounded-lg font-medium text-xs py-2 px-2.5 transition-colors">🔄 Simular Usado na Troca</a>
+          <a href="#lancamento-18" class="flex items-center gap-2 text-slate-200 hover:text-white hover:bg-white/[0.05] rounded-lg font-medium text-xs py-2 px-2.5 transition-colors">⚡ Lançamento iPhone 18 Series</a>
+          <a href="#avaliacoes" class="flex items-center gap-2 text-slate-200 hover:text-white hover:bg-white/[0.05] rounded-lg font-medium text-xs py-2 px-2.5 transition-colors">⭐ Clientes Satisfeitos</a>
+          <a href="#faq" class="flex items-center gap-2 text-slate-200 hover:text-white hover:bg-white/[0.05] rounded-lg font-medium text-xs py-2 px-2.5 transition-colors">🛡️ Garantia de 1 Ano & Dúvidas</a>
+        </div>
+        
+        <div class="pt-2 flex flex-col gap-2 border-t border-brand-border/60">
+          <a id="mobile-instagram-link" href="https://www.instagram.com/flinn.iphones?stkn=czJxOTVieGU5dXRy&utm_source=qr" target="_blank" class="w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-gradient-to-r from-pink-500/15 to-purple-500/15 text-pink-200 border border-pink-500/35 text-xs font-bold hover:border-pink-500/60 transition-all">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none">
+              <defs>
+                <linearGradient id="ig-grad-menu" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#f09433"/>
+                  <stop offset="25%" stop-color="#e6683c"/>
+                  <stop offset="50%" stop-color="#dc2743"/>
+                  <stop offset="75%" stop-color="#cc2366"/>
+                  <stop offset="100%" stop-color="#bc1888"/>
+                </linearGradient>
+              </defs>
+              <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" fill="url(#ig-grad-menu)"/>
+            </svg>
+            <span>Instagram (@flinn.iphones)</span>
+          </a>
+
+          <!-- 🔒 Acesso Admin Discreto (Escondido dentro dos 3 tracinhos) -->
+          <a href="/admin" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl bg-black/40 hover:bg-white/[0.06] border border-white/[0.06] text-slate-400 hover:text-white transition-all text-[11px]">
+            <div class="flex items-center gap-2">
+              <i data-lucide="lock" class="w-3.5 h-3.5 text-slate-500"></i>
+              <span class="font-semibold">Área do Lojista</span>
+            </div>
+            <span class="font-mono text-[10px] text-slate-500">/admin</span>
+          </a>
+        </div>
       </div>
+
     </div>
   </header>
 

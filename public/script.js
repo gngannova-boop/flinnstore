@@ -548,13 +548,14 @@ function toggleFaq(el) {
   }
 }
 
-// 📱 MENU MOBILE TOGGLE
+// 📱 MENU MOBILE / 3 TRACINHOS TOGGLE
 function initMobileMenu() {
   const btn = document.getElementById('mobile-menu-btn');
   const menu = document.getElementById('mobile-menu');
 
   if (btn && menu) {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
       menu.classList.toggle('hidden');
     });
 
@@ -562,6 +563,12 @@ function initMobileMenu() {
       link.addEventListener('click', () => {
         menu.classList.add('hidden');
       });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!menu.classList.contains('hidden') && !menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.add('hidden');
+      }
     });
   }
 }
