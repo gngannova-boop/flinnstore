@@ -21,10 +21,10 @@ const PRODUCTS = [
     badgeColor: "bg-gradient-to-r from-blue-600 via-brand-blue to-cyan-500 text-white shadow-neon-sm",
     specs: "Chip A19 Pro • Tela 6.9\" ProMotion 120Hz • Módulo Visor Câmera Tripla 48MP • Titânio Aeroespacial",
     warranty: "1 Ano Garantia Apple",
-    maxInstallments: 12,
+    maxInstallments: 18,
     storages: [
-      { capacity: "256GB", price: 8999, formattedPrice: "R$ 8.999,00", installment: "12x de R$ 749,92" },
-      { capacity: "512GB", price: 9499, formattedPrice: "R$ 9.499,00", installment: "12x de R$ 791,58" }
+      { capacity: "256GB", price: 8999, formattedPrice: "R$ 8.999,00", installment: "18x de R$ 499,94" },
+      { capacity: "512GB", price: 9499, formattedPrice: "R$ 9.499,00", installment: "18x de R$ 527,72" }
     ],
     colors: [
       { name: "Bordô Metálico", hex: "#5c1d2e", image: "/assets/ip18_burgundy.png" },
@@ -43,10 +43,10 @@ const PRODUCTS = [
     badgeColor: "bg-brand-blue text-white",
     specs: "Design Compacto 6.3\" • Chip A19 Pro • Câmera Tripla Pro 48MP • Zoom Óptico 5x",
     warranty: "1 Ano Garantia Apple",
-    maxInstallments: 12,
+    maxInstallments: 18,
     storages: [
-      { capacity: "256GB", price: 8099, formattedPrice: "R$ 8.099,00", installment: "12x de R$ 674,92" },
-      { capacity: "512GB", price: 8799, formattedPrice: "R$ 8.799,00", installment: "12x de R$ 733,25" }
+      { capacity: "256GB", price: 8099, formattedPrice: "R$ 8.099,00", installment: "18x de R$ 449,94" },
+      { capacity: "512GB", price: 8799, formattedPrice: "R$ 8.799,00", installment: "18x de R$ 488,83" }
     ],
     colors: [
       { name: "Bordô Metálico", hex: "#5c1d2e", image: "/assets/ip18_burgundy.png" },
@@ -65,10 +65,10 @@ const PRODUCTS = [
     badgeColor: "bg-amber-500/20 text-amber-400 border border-amber-500/30",
     specs: "Super Retina XDR 6.9\" • Chip A18 Pro • Dynamic Island • Gravação 4K ProRes • Bateria Épica",
     warranty: "1 Ano Garantia Apple",
-    maxInstallments: 12,
+    maxInstallments: 18,
     storages: [
-      { capacity: "256GB", price: 6900, formattedPrice: "R$ 6.900,00", installment: "12x de R$ 575,00" },
-      { capacity: "512GB", price: 7400, formattedPrice: "R$ 7.400,00", installment: "12x de R$ 616,66" }
+      { capacity: "256GB", price: 6900, formattedPrice: "R$ 6.900,00", installment: "18x de R$ 383,33" },
+      { capacity: "512GB", price: 7400, formattedPrice: "R$ 7.400,00", installment: "18x de R$ 411,11" }
     ],
     colors: [
       { name: "Laranja Cósmico", hex: "#df6a2a", image: "/assets/ip17pro_orange.png" },
@@ -86,10 +86,10 @@ const PRODUCTS = [
     badgeColor: "bg-amber-500/20 text-amber-400 border border-amber-500/30",
     specs: "Tela 6.3\" ProMotion 120Hz • Câmera Tripla 48MP • Corpo em Titânio • Botão de Ação Tátil",
     warranty: "1 Ano Garantia Apple",
-    maxInstallments: 12,
+    maxInstallments: 18,
     storages: [
-      { capacity: "256GB", price: 6000, formattedPrice: "R$ 6.000,00", installment: "12x de R$ 500,00" },
-      { capacity: "512GB", price: 6500, formattedPrice: "R$ 6.500,00", installment: "12x de R$ 541,66" }
+      { capacity: "256GB", price: 6000, formattedPrice: "R$ 6.000,00", installment: "18x de R$ 333,33" },
+      { capacity: "512GB", price: 6500, formattedPrice: "R$ 6.500,00", installment: "18x de R$ 361,11" }
     ],
     colors: [
       { name: "Laranja Cósmico", hex: "#df6a2a", image: "/assets/ip17pro_orange.png" },
@@ -107,9 +107,9 @@ const PRODUCTS = [
     badgeColor: "bg-purple-500/20 text-purple-300 border border-purple-500/30",
     specs: "Câmera Fusion 48MP • Dynamic Island • Novo Botão Controle de Câmera • Chip A18 Bionic",
     warranty: "1 Ano Garantia Apple",
-    maxInstallments: 12,
+    maxInstallments: 18,
     storages: [
-      { capacity: "256GB", price: 4500, formattedPrice: "R$ 4.500,00", installment: "12x de R$ 375,00" }
+      { capacity: "256GB", price: 4500, formattedPrice: "R$ 4.500,00", installment: "18x de R$ 250,00" }
     ],
     colors: [
       { name: "Azul Ultramarine", hex: "#4b5d88", image: "/assets/ip17_ultramarine.png" },
@@ -129,9 +129,9 @@ const PRODUCTS = [
     badgeColor: "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30",
     specs: "256GB Nativo • Tela OLED vibrante • Chip de Alta Velocidade • 5G Ultra • Garantia Oficial",
     warranty: "1 Ano Garantia Apple",
-    maxInstallments: 12,
+    maxInstallments: 18,
     storages: [
-      { capacity: "256GB", price: 3200, formattedPrice: "R$ 3.200,00", installment: "12x de R$ 266,66" }
+      { capacity: "256GB", price: 3200, formattedPrice: "R$ 3.200,00", installment: "18x de R$ 177,78" }
     ],
     colors: [
       { name: "Branco Estelar", hex: "#f1f2f4", image: "/assets/ip17e_white.png" },
@@ -149,9 +149,9 @@ const PRODUCTS = [
     badgeColor: "bg-blue-500/20 text-blue-300 border border-blue-500/30",
     specs: "Dynamic Island • Câmera 48MP • Conector USB-C • Traseira em Vidro Fosco • Chip A16 Bionic",
     warranty: "1 Ano Garantia Apple",
-    maxInstallments: 12,
+    maxInstallments: 18,
     storages: [
-      { capacity: "128GB", price: 3000, formattedPrice: "R$ 3.000,00", installment: "12x de R$ 250,00" }
+      { capacity: "128GB", price: 3000, formattedPrice: "R$ 3.000,00", installment: "18x de R$ 166,67" }
     ],
     colors: [
       { name: "Verde Pastel", hex: "#d4e4d6", image: "/assets/ip15_green.png" },
@@ -171,9 +171,9 @@ const PRODUCTS = [
     badgeColor: "bg-orange-500/20 text-brand-orange border border-orange-500/30",
     specs: "Caixa de Titânio • GPS Dupla Frequência • Até 72h Bateria • Resistente à água 100m",
     warranty: "1 Ano Garantia Apple",
-    maxInstallments: 6,
+    maxInstallments: 18,
     storages: [
-      { capacity: "49mm GPS + Cell", price: 3900, formattedPrice: "R$ 3.900,00", installment: "6x de R$ 650,00" }
+      { capacity: "49mm GPS + Cell", price: 3900, formattedPrice: "R$ 3.900,00", installment: "18x de R$ 216,67" }
     ],
     colors: [
       { name: "Preto Oceano (Titânio)", hex: "#1e293b", image: "/assets/clean_watch_crop.png" },
@@ -191,9 +191,9 @@ const PRODUCTS = [
     badgeColor: "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30",
     specs: "À prova d'água IP67 • Bateria de até 34h • Auracast • Graves pesados para qualquer ambiente",
     warranty: "Garantia Oficial",
-    maxInstallments: 12,
+    maxInstallments: 18,
     storages: [
-      { capacity: "Original Lacrada", price: 1998.90, formattedPrice: "R$ 1.998,90", installment: "12x de R$ 166,57" }
+      { capacity: "Original Lacrada", price: 1998.90, formattedPrice: "R$ 1.998,90", installment: "18x de R$ 111,05" }
     ],
     colors: [
       { name: "Camuflado Especial", hex: "#4e5340", image: "/assets/jbl-boombox4.webp" }
@@ -209,9 +209,9 @@ const PRODUCTS = [
     badgeColor: "bg-white/20 text-white border border-white/30",
     specs: "Cancelamento Ativo de Ruído • Áudio Espacial • Carregadores 20W • Cabos USB-C Trançados",
     warranty: "Garantia Apple",
-    maxInstallments: 6,
+    maxInstallments: 18,
     storages: [
-      { capacity: "Novos & Lacrados", price: null, formattedPrice: "Consulte Valores", installment: "Pronta Entrega" }
+      { capacity: "Novos & Lacrados", price: null, formattedPrice: "Consulte Valores", installment: "Em até 18x" }
     ],
     colors: [
       { name: "Fones AirPods Pro 2", hex: "#ffffff", image: "/assets/airpods_earbuds.png" },
