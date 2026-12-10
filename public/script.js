@@ -7,7 +7,7 @@ const STORE_CONFIG = {
   address: "Av. Washington Luiz, 2102 - Jardim Paulista, Pres. Prudente - SP, 19023-450",
   cityState: "Presidente Prudente - SP",
   whatsappNumber: "5516997655257", // WhatsApp: 55 16 99765-5257
-  instagramUrl: "https://www.instagram.com/flinn.iphones?stkn=czJxOTVieGU5dXRy&utm_source=qr",
+  instagramUrl: "https://www.instagram.com/flinn.eletronicos?knvt=MWRlaXE2MXhwcjBzaw%3D%3D&utm_source=qr",
   pixDiscountPercent: 5
 };
 
