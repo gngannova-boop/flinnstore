@@ -86,7 +86,11 @@ router.get('/orders', async (req, res) => {
     });
   } catch (error) {
     console.error('Erro ao buscar pedidos:', error);
-    res.status(500).json({ success: false, error: 'Erro ao buscar pedidos no servidor.' });
+    res.status(500).json({
+      success: false,
+      error: `Erro ao buscar pedidos no servidor: ${error.message || 'Falha no banco de dados'}`,
+      database: dbHelpers.getDatabaseInfo()
+    });
   }
 });
 
@@ -123,7 +127,17 @@ router.post('/orders', async (req, res) => {
     });
   } catch (error) {
     console.error('Erro ao cadastrar envio:', error);
-    res.status(500).json({ success: false, error: 'Erro ao criar envio no servidor.' });
+    const msg = String(error.message || '');
+    if (error.code === '23505' || msg.includes('UNIQUE') || msg.includes('duplicate key')) {
+      return res.status(409).json({
+        success: false,
+        error: 'Este código de rastreio já foi cadastrado! Clique em "Gerar Código Aleatório" e tente novamente.'
+      });
+    }
+    res.status(500).json({
+      success: false,
+      error: `Erro ao criar envio no servidor: ${msg || 'Verifique a conexão do banco de dados.'}`
+    });
   }
 });
 

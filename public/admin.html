@@ -105,9 +105,9 @@
           </div>
           <div>
             <span class="text-lg font-black text-white">FLINN iPHONES <span class="text-brand-blue">LOGÍSTICA</span></span>
-            <span class="block text-[10px] text-emerald-400 font-bold uppercase flex items-center gap-1">
+            <span id="dbStatusBadge" class="block text-[10px] text-emerald-400 font-bold uppercase flex items-center gap-1">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              Admin Conectado
+              <span>Admin Conectado</span>
             </span>
           </div>
         </div>
@@ -326,7 +326,7 @@
 
           <!-- Botão de Envio -->
           <div class="pt-2 flex justify-end">
-            <button type="submit" class="px-8 py-3.5 bg-gradient-to-r from-blue-600 via-brand-blue to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold rounded-xl shadow-neon-sm hover:shadow-neon-blue transition-all flex items-center gap-2 active:scale-95">
+            <button id="createOrderSubmitBtn" type="submit" class="px-8 py-3.5 bg-gradient-to-r from-blue-600 via-brand-blue to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold rounded-xl shadow-neon-sm hover:shadow-neon-blue transition-all flex items-center gap-2 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed">
               <i data-lucide="check-circle" class="w-4 h-4"></i>
               <span>Cadastrar Envio & Emitir Rastreio</span>
             </button>
@@ -559,6 +559,9 @@
 
     async function handleCreateOrder(e) {
       e.preventDefault();
+      const submitBtn = document.getElementById('createOrderSubmitBtn');
+      if (submitBtn && submitBtn.disabled) return;
+      if (submitBtn) submitBtn.disabled = true;
       
       const payload = {
         tracking_code: document.getElementById('f_tracking_code').value.trim().toUpperCase(),
@@ -586,7 +589,8 @@
         const data = await res.json();
 
         if (data.success) {
-          alert(`✅ Envio cadastrado com sucesso!\nCódigo: ${payload.tracking_code}`);
+          const finalCode = (data.order && data.order.tracking_code) || payload.tracking_code;
+          alert(`✅ Envio cadastrado com sucesso!\nCódigo: ${finalCode}`);
           document.getElementById('orderForm').reset();
           generateNewCode();
           loadOrders();
@@ -595,6 +599,25 @@
         }
       } catch (err) {
         alert('Erro ao enviar dados para o servidor.');
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    }
+
+    function updateDbStatusBadge(dbInfo, errorMsg = null) {
+      const badge = document.getElementById('dbStatusBadge');
+      if (!badge) return;
+      if (errorMsg) {
+        badge.className = 'block text-[10px] text-red-400 font-bold uppercase flex items-center gap-1';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500"></span><span>Erro Banco: ${errorMsg.slice(0, 60)}</span>`;
+        return;
+      }
+      if (dbInfo && dbInfo.isCloud) {
+        badge.className = 'block text-[10px] text-emerald-400 font-bold uppercase flex items-center gap-1';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Banco Nuvem Conectado (Neon)</span>`;
+      } else {
+        badge.className = 'block text-[10px] text-amber-400 font-bold uppercase flex items-center gap-1';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Banco Local (${(dbInfo && dbInfo.type) || 'SQLite'})</span>`;
       }
     }
 
@@ -606,9 +629,16 @@
         const data = await res.json();
 
         if (data.success) {
+          updateDbStatusBadge(data.database);
           ordersList = data.orders || [];
           updateMetrics();
           renderOrdersTable(ordersList);
+        } else {
+          updateDbStatusBadge(data.database, data.error || 'Falha na conexão');
+          const tbody = document.getElementById('ordersTableBody');
+          const mobileCards = document.getElementById('ordersMobileCards');
+          if (tbody) tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-red-400 font-semibold">${data.error || 'Erro ao carregar envios.'}</td></tr>`;
+          if (mobileCards) mobileCards.innerHTML = `<div class="p-6 text-center text-red-400 bg-red-950/30 rounded-2xl border border-red-500/30 text-xs">${data.error || 'Erro ao carregar envios.'}</div>`;
         }
       } catch (err) {
         console.error(err);

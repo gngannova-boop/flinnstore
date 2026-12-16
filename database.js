@@ -17,6 +17,39 @@ function getBrasiliaTimestamp() {
   return d.toLocaleString('sv-SE', { timeZone: 'America/Sao_Paulo' });
 }
 
+// Limpa DATABASE_URL caso venha com "psql '...'", aspas ou espaços extras
+function sanitizeDatabaseUrl(rawUrl) {
+  if (!rawUrl) return '';
+  let cleaned = String(rawUrl).trim();
+  cleaned = cleaned.replace(/^psql\s+/i, '').trim();
+  cleaned = cleaned.replace(/^['"]|['"]$/g, '').trim();
+  return cleaned;
+}
+
+// Remove sslmode/channel_binding da query string para o pg@8.23+ não sobrescrever ssl:{rejectUnauthorized:false} na Neon
+function buildPgConfig(cleanUrl) {
+  const isLocal = cleanUrl.includes('localhost') || cleanUrl.includes('127.0.0.1');
+  let connectionString = cleanUrl;
+  try {
+    const parsed = new URL(cleanUrl);
+    parsed.searchParams.delete('sslmode');
+    parsed.searchParams.delete('channel_binding');
+    connectionString = parsed.toString();
+  } catch (e) {
+    connectionString = cleanUrl
+      .replace(/([?&])(sslmode|channel_binding)=[^&]*/gi, '$1')
+      .replace(/[?&]+$/, '')
+      .replace(/\?&/, '?');
+  }
+  return {
+    connectionString,
+    ssl: isLocal ? false : { rejectUnauthorized: false },
+    max: 5,
+    idleTimeoutMillis: 20000,
+    connectionTimeoutMillis: 15000
+  };
+}
+
 let isPostgres = false;
 let isSqlite = false;
 let isJson = false;
@@ -25,16 +58,24 @@ let pgPool = null;
 let sqliteDb = null;
 let jsonFilePath = null;
 
-const databaseUrl = process.env.DATABASE_URL || '';
+let pgInitialized = false;
+let pgInitPromise = null;
+let lastDbError = null;
+
+const databaseUrl = sanitizeDatabaseUrl(process.env.DATABASE_URL || '');
 
 if (databaseUrl && (databaseUrl.startsWith('postgres://') || databaseUrl.startsWith('postgresql://'))) {
   isPostgres = true;
   const { Pool } = require('pg');
-  pgPool = new Pool({
-    connectionString: databaseUrl,
-    ssl: databaseUrl.includes('localhost') ? false : { rejectUnauthorized: false }
+  pgPool = new Pool(buildPgConfig(databaseUrl));
+
+  // Evita crash do Node.js quando a Neon suspende conexões ociosas após 5 min
+  pgPool.on('error', (err) => {
+    lastDbError = err.message;
+    console.error('⚠️ [PostgreSQL Pool] Conexão ociosa encerrada (reconectará na próxima consulta):', err.message);
   });
-  console.log('📦 [Servidor] Conectado ao banco de dados PostgreSQL na nuvem (Render).');
+
+  console.log('📦 [Servidor] Conectado ao banco de dados PostgreSQL na nuvem (Neon / Render).');
 } else {
   try {
     const Database = require('better-sqlite3');
@@ -60,71 +101,144 @@ if (databaseUrl && (databaseUrl.startsWith('postgres://') || databaseUrl.startsW
   }
 }
 
+// Execução resiliente para Neon Serverless (tenta novamente 1x se o banco acordou da hibernação)
+function isTransientPgError(err) {
+  if (!err) return false;
+  const code = err.code || '';
+  const msg = String(err.message || '').toLowerCase();
+  return (
+    ['57P01', '57P02', '57P03', '08003', '08006', 'ECONNRESET', 'ETIMEDOUT', 'EPIPE'].includes(code) ||
+    msg.includes('connection terminated') ||
+    msg.includes('client has encountered a connection error') ||
+    msg.includes('socket hang up') ||
+    msg.includes('terminating connection')
+  );
+}
+
+async function pgQuery(text, params = []) {
+  try {
+    const res = await pgPool.query(text, params);
+    lastDbError = null;
+    return res;
+  } catch (err) {
+    if (isTransientPgError(err)) {
+      console.warn('🔄 [PostgreSQL] Reconectando após pausa da nuvem (Neon)...');
+      const res = await pgPool.query(text, params);
+      lastDbError = null;
+      return res;
+    }
+    lastDbError = err.message;
+    throw err;
+  }
+}
+
 // Helpers para JSON fallback
 function readJsonDb() {
   try {
     const raw = fs.readFileSync(jsonFilePath, 'utf-8');
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') {
+      return { settings: { ...defaultSettings }, orders: [], checkpoints: [] };
+    }
+    if (!parsed.settings || typeof parsed.settings !== 'object') parsed.settings = { ...defaultSettings };
+    if (!Array.isArray(parsed.orders)) parsed.orders = [];
+    if (!Array.isArray(parsed.checkpoints)) parsed.checkpoints = [];
+    return parsed;
   } catch (e) {
-    return { settings: defaultSettings, orders: [], checkpoints: [] };
+    return { settings: { ...defaultSettings }, orders: [], checkpoints: [] };
   }
 }
 
 function writeJsonDb(data) {
   try {
+    const dataDir = path.dirname(jsonFilePath);
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
     fs.writeFileSync(jsonFilePath, JSON.stringify(data, null, 2));
   } catch (e) {
     console.error('Erro ao escrever no banco JSON:', e);
+    throw e;
   }
+}
+
+// Garante tabelas criadas no PostgreSQL antes de qualquer consulta (com retry automático se falhar no boot!)
+async function ensurePgReady() {
+  if (!isPostgres || pgInitialized) return;
+  if (!pgInitPromise) {
+    pgInitPromise = (async () => {
+      await pgQuery(`
+        CREATE TABLE IF NOT EXISTS settings (
+          key VARCHAR(255) PRIMARY KEY,
+          value TEXT NOT NULL
+        )
+      `);
+
+      await pgQuery(`
+        CREATE TABLE IF NOT EXISTS orders (
+          id SERIAL PRIMARY KEY,
+          tracking_code TEXT UNIQUE NOT NULL,
+          customer_name TEXT NOT NULL,
+          customer_phone TEXT NOT NULL DEFAULT '',
+          address TEXT NOT NULL,
+          number TEXT DEFAULT '',
+          complement TEXT DEFAULT '',
+          neighborhood TEXT DEFAULT '',
+          city TEXT NOT NULL,
+          state TEXT NOT NULL,
+          cep TEXT NOT NULL,
+          items_description TEXT DEFAULT '',
+          status TEXT NOT NULL DEFAULT 'Objeto postado',
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        )
+      `);
+
+      await pgQuery(`
+        CREATE TABLE IF NOT EXISTS tracking_checkpoints (
+          id SERIAL PRIMARY KEY,
+          order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+          status TEXT NOT NULL,
+          description TEXT NOT NULL,
+          location TEXT NOT NULL,
+          timestamp TEXT NOT NULL
+        )
+      `);
+
+      // Garante que tabelas antigas com VARCHAR(10) em state não estouram o tamanho
+      try {
+        await pgQuery(`ALTER TABLE orders ALTER COLUMN state TYPE TEXT`);
+        await pgQuery(`ALTER TABLE orders ALTER COLUMN cep TYPE TEXT`);
+      } catch (e) {}
+
+      // Preserva configurações editadas no painel /admin (DO NOTHING em vez de sobrescrever!)
+      for (const [key, value] of Object.entries(defaultSettings)) {
+        await pgQuery(
+          'INSERT INTO settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING',
+          [key, value]
+        );
+      }
+
+      pgInitialized = true;
+      lastDbError = null;
+      console.log('✅ [Servidor] Tabelas PostgreSQL (Neon/Nuvem) inicializadas com sucesso.');
+    })().catch((err) => {
+      pgInitPromise = null;
+      lastDbError = err.message;
+      console.error('❌ [Servidor] Erro ao inicializar PostgreSQL:', err.message);
+      throw err;
+    });
+  }
+  return pgInitPromise;
 }
 
 // Inicialização das tabelas no servidor
 async function initDb() {
   if (isPostgres) {
     try {
-      await pgPool.query(`
-        CREATE TABLE IF NOT EXISTS settings (
-          key VARCHAR(255) PRIMARY KEY,
-          value TEXT NOT NULL
-        );
-
-        CREATE TABLE IF NOT EXISTS orders (
-          id SERIAL PRIMARY KEY,
-          tracking_code VARCHAR(50) UNIQUE NOT NULL,
-          customer_name VARCHAR(255) NOT NULL,
-          customer_phone VARCHAR(50) NOT NULL,
-          address TEXT NOT NULL,
-          number VARCHAR(50),
-          complement VARCHAR(100),
-          neighborhood VARCHAR(100),
-          city VARCHAR(100) NOT NULL,
-          state VARCHAR(10) NOT NULL,
-          cep VARCHAR(20) NOT NULL,
-          items_description TEXT,
-          status VARCHAR(50) NOT NULL DEFAULT 'Objeto postado',
-          created_at VARCHAR(50) NOT NULL,
-          updated_at VARCHAR(50) NOT NULL
-        );
-
-        CREATE TABLE IF NOT EXISTS tracking_checkpoints (
-          id SERIAL PRIMARY KEY,
-          order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
-          status VARCHAR(50) NOT NULL,
-          description TEXT NOT NULL,
-          location VARCHAR(100) NOT NULL,
-          timestamp VARCHAR(50) NOT NULL
-        );
-      `);
-
-      for (const [key, value] of Object.entries(defaultSettings)) {
-        await pgPool.query(
-          'INSERT INTO settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value',
-          [key, value]
-        );
-      }
-      console.log('✅ [Servidor] Tabelas PostgreSQL inicializadas com sucesso.');
+      await ensurePgReady();
     } catch (err) {
-      console.error('❌ [Servidor] Erro ao inicializar PostgreSQL:', err);
+      // Será tentado novamente automaticamente na próxima requisição
     }
   } else if (isSqlite) {
     try {
@@ -163,12 +277,13 @@ async function initDb() {
         );
       `);
 
-      const setStmt = sqliteDb.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)');
+      const setStmt = sqliteDb.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
       for (const [key, value] of Object.entries(defaultSettings)) {
         setStmt.run(key, value);
       }
       console.log('✅ [Servidor] Tabelas SQLite inicializadas.');
     } catch (err) {
+      lastDbError = err.message;
       console.error('❌ [Servidor] Erro ao inicializar SQLite:', err);
     }
   }
@@ -179,14 +294,17 @@ initDb();
 const dbHelpers = {
   getDatabaseInfo() {
     return {
-      type: isPostgres ? 'PostgreSQL (Nuvem Render)' : (isSqlite ? 'SQLite (Arquivo Local)' : 'JSON (Arquivo data/orders.json)'),
-      isCloud: isPostgres
+      type: isPostgres ? 'PostgreSQL (Neon / Nuvem)' : (isSqlite ? 'SQLite (Arquivo Local)' : 'JSON (Arquivo data/orders.json)'),
+      isCloud: isPostgres,
+      ready: isPostgres ? pgInitialized : true,
+      lastError: lastDbError
     };
   },
 
   async getSetting(key) {
     if (isPostgres) {
-      const res = await pgPool.query('SELECT value FROM settings WHERE key = $1', [key]);
+      await ensurePgReady();
+      const res = await pgQuery('SELECT value FROM settings WHERE key = $1', [key]);
       return res.rows[0] ? res.rows[0].value : defaultSettings[key] || null;
     } else if (isSqlite) {
       const row = sqliteDb.prepare('SELECT value FROM settings WHERE key = ?').get(key);
@@ -200,7 +318,8 @@ const dbHelpers = {
   async getAllSettings() {
     const config = { ...defaultSettings };
     if (isPostgres) {
-      const res = await pgPool.query('SELECT key, value FROM settings');
+      await ensurePgReady();
+      const res = await pgQuery('SELECT key, value FROM settings');
       res.rows.forEach(r => { config[r.key] = r.value; });
     } else if (isSqlite) {
       const rows = sqliteDb.prepare('SELECT key, value FROM settings').all();
@@ -214,29 +333,31 @@ const dbHelpers = {
 
   async setSetting(key, value) {
     if (isPostgres) {
-      await pgPool.query(
+      await ensurePgReady();
+      await pgQuery(
         'INSERT INTO settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = $2',
-        [key, value]
+        [key, String(value)]
       );
     } else if (isSqlite) {
-      sqliteDb.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run(key, value);
+      sqliteDb.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run(key, String(value));
     } else {
       const data = readJsonDb();
       if (!data.settings) data.settings = {};
-      data.settings[key] = value;
+      data.settings[key] = String(value);
       writeJsonDb(data);
     }
     return true;
   },
 
   async generateTrackingCode() {
+    if (isPostgres) await ensurePgReady();
     let code;
     let exists = true;
     while (exists) {
       const num = Math.floor(100000000 + Math.random() * 900000000);
       code = `FL${num}BR`;
       if (isPostgres) {
-        const res = await pgPool.query('SELECT id FROM orders WHERE tracking_code = $1', [code]);
+        const res = await pgQuery('SELECT id FROM orders WHERE tracking_code = $1', [code]);
         exists = res.rows.length > 0;
       } else if (isSqlite) {
         const row = sqliteDb.prepare('SELECT id FROM orders WHERE tracking_code = ?').get(code);
@@ -251,7 +372,8 @@ const dbHelpers = {
 
   async getAllOrders() {
     if (isPostgres) {
-      const res = await pgPool.query(`
+      await ensurePgReady();
+      const res = await pgQuery(`
         SELECT o.*,
           (SELECT COUNT(*) FROM tracking_checkpoints WHERE order_id = o.id)::int as checkpoint_count,
           (SELECT MAX(timestamp) FROM tracking_checkpoints WHERE order_id = o.id) as last_update
@@ -282,10 +404,11 @@ const dbHelpers = {
 
   async getOrderById(id) {
     if (isPostgres) {
-      const orderRes = await pgPool.query('SELECT * FROM orders WHERE id = $1', [id]);
+      await ensurePgReady();
+      const orderRes = await pgQuery('SELECT * FROM orders WHERE id = $1', [id]);
       if (orderRes.rows.length === 0) return null;
       const order = orderRes.rows[0];
-      const cpRes = await pgPool.query('SELECT * FROM tracking_checkpoints WHERE order_id = $1 ORDER BY id ASC', [id]);
+      const cpRes = await pgQuery('SELECT * FROM tracking_checkpoints WHERE order_id = $1 ORDER BY id ASC', [id]);
       order.checkpoints = cpRes.rows;
       return order;
     } else if (isSqlite) {
@@ -305,10 +428,11 @@ const dbHelpers = {
   async getOrderByTrackingCode(code) {
     const cleanCode = (code || '').trim().toUpperCase();
     if (isPostgres) {
-      const orderRes = await pgPool.query('SELECT * FROM orders WHERE UPPER(tracking_code) = $1', [cleanCode]);
+      await ensurePgReady();
+      const orderRes = await pgQuery('SELECT * FROM orders WHERE UPPER(tracking_code) = $1', [cleanCode]);
       if (orderRes.rows.length === 0) return null;
       const order = orderRes.rows[0];
-      const cpRes = await pgPool.query('SELECT * FROM tracking_checkpoints WHERE order_id = $1 ORDER BY id ASC', [order.id]);
+      const cpRes = await pgQuery('SELECT * FROM tracking_checkpoints WHERE order_id = $1 ORDER BY id ASC', [order.id]);
       order.checkpoints = cpRes.rows;
       return order;
     } else if (isSqlite) {
@@ -326,24 +450,38 @@ const dbHelpers = {
   },
 
   async createOrder(orderData) {
+    if (isPostgres) await ensurePgReady();
+
     const now = getBrasiliaTimestamp();
-    const tracking_code = orderData.tracking_code || await this.generateTrackingCode();
+    const rawCode = String(orderData.tracking_code || '').trim().toUpperCase();
+    const tracking_code = rawCode || await this.generateTrackingCode();
     const initialStatus = 'Objeto postado';
+
+    const cleanCustomerName = String(orderData.customer_name || '').trim();
+    const cleanCustomerPhone = String(orderData.customer_phone || '').trim();
+    const cleanAddress = String(orderData.address || '').trim();
+    const cleanNumber = String(orderData.number || '').trim();
+    const cleanComplement = String(orderData.complement || '').trim();
+    const cleanNeighborhood = String(orderData.neighborhood || '').trim();
+    const cleanCity = String(orderData.city || 'Presidente Prudente').trim();
+    const cleanState = String(orderData.state || 'SP').trim().toUpperCase();
+    const cleanCep = String(orderData.cep || '').trim();
+    const cleanItems = String(orderData.items_description || 'iPhone Original Lacrado').trim();
 
     let orderId = null;
 
     if (isPostgres) {
-      const res = await pgPool.query(`
+      const res = await pgQuery(`
         INSERT INTO orders (
           tracking_code, customer_name, customer_phone, address, number, complement,
           neighborhood, city, state, cep, items_description, status, created_at, updated_at
         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
         RETURNING id
       `, [
-        tracking_code, orderData.customer_name, orderData.customer_phone || '',
-        orderData.address, orderData.number || '', orderData.complement || '',
-        orderData.neighborhood || '', orderData.city, orderData.state,
-        orderData.cep, orderData.items_description || '', initialStatus, now, now
+        tracking_code, cleanCustomerName, cleanCustomerPhone,
+        cleanAddress, cleanNumber, cleanComplement,
+        cleanNeighborhood, cleanCity, cleanState,
+        cleanCep, cleanItems, initialStatus, now, now
       ]);
       orderId = res.rows[0].id;
     } else if (isSqlite) {
@@ -354,28 +492,33 @@ const dbHelpers = {
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `);
       const res = stmt.run(
-        tracking_code, orderData.customer_name, orderData.customer_phone || '',
-        orderData.address, orderData.number || '', orderData.complement || '',
-        orderData.neighborhood || '', orderData.city, orderData.state,
-        orderData.cep, orderData.items_description || '', initialStatus, now, now
+        tracking_code, cleanCustomerName, cleanCustomerPhone,
+        cleanAddress, cleanNumber, cleanComplement,
+        cleanNeighborhood, cleanCity, cleanState,
+        cleanCep, cleanItems, initialStatus, now, now
       );
       orderId = res.lastInsertRowid;
     } else {
       const data = readJsonDb();
-      orderId = (data.orders && data.orders.length) ? Math.max(...data.orders.map(o => o.id)) + 1 : 1;
+      if (data.orders.some(o => (o.tracking_code || '').toUpperCase() === tracking_code)) {
+        const dupErr = new Error('UNIQUE constraint failed: orders.tracking_code');
+        dupErr.code = '23505';
+        throw dupErr;
+      }
+      orderId = data.orders.length ? Math.max(...data.orders.map(o => Number(o.id) || 0)) + 1 : 1;
       const newOrder = {
         id: orderId,
         tracking_code,
-        customer_name: orderData.customer_name,
-        customer_phone: orderData.customer_phone || '',
-        address: orderData.address,
-        number: orderData.number || '',
-        complement: orderData.complement || '',
-        neighborhood: orderData.neighborhood || '',
-        city: orderData.city,
-        state: orderData.state,
-        cep: orderData.cep,
-        items_description: orderData.items_description || '',
+        customer_name: cleanCustomerName,
+        customer_phone: cleanCustomerPhone,
+        address: cleanAddress,
+        number: cleanNumber,
+        complement: cleanComplement,
+        neighborhood: cleanNeighborhood,
+        city: cleanCity,
+        state: cleanState,
+        cep: cleanCep,
+        items_description: cleanItems,
         status: initialStatus,
         created_at: now,
         updated_at: now
@@ -388,8 +531,8 @@ const dbHelpers = {
     await this.addCheckpoint(
       orderId,
       'Objeto postado',
-      `Mercadoria lacrada recebida na agência de envios expressos.`,
-      `Pres. Prudente / SP`,
+      'Mercadoria lacrada recebida na agência de envios expressos.',
+      'Pres. Prudente / SP',
       now
     );
 
@@ -400,12 +543,13 @@ const dbHelpers = {
     const time = timestamp || getBrasiliaTimestamp();
 
     if (isPostgres) {
-      await pgPool.query(`
+      await ensurePgReady();
+      await pgQuery(`
         INSERT INTO tracking_checkpoints (order_id, status, description, location, timestamp)
         VALUES ($1, $2, $3, $4, $5)
       `, [orderId, status, description, location, time]);
 
-      await pgPool.query(`
+      await pgQuery(`
         UPDATE orders SET status = $1, updated_at = $2 WHERE id = $3
       `, [status, time, orderId]);
     } else if (isSqlite) {
@@ -419,7 +563,7 @@ const dbHelpers = {
       `).run(status, time, orderId);
     } else {
       const data = readJsonDb();
-      const cpId = (data.checkpoints && data.checkpoints.length) ? Math.max(...data.checkpoints.map(c => c.id)) + 1 : 1;
+      const cpId = data.checkpoints.length ? Math.max(...data.checkpoints.map(c => Number(c.id) || 0)) + 1 : 1;
       data.checkpoints.push({
         id: cpId,
         order_id: Number(orderId),
@@ -428,7 +572,7 @@ const dbHelpers = {
         location,
         timestamp: time
       });
-      const order = (data.orders || []).find(o => o.id == orderId);
+      const order = data.orders.find(o => o.id == orderId);
       if (order) {
         order.status = status;
         order.updated_at = time;
@@ -440,14 +584,15 @@ const dbHelpers = {
 
   async deleteOrder(id) {
     if (isPostgres) {
-      await pgPool.query('DELETE FROM orders WHERE id = $1', [id]);
+      await ensurePgReady();
+      await pgQuery('DELETE FROM orders WHERE id = $1', [id]);
     } else if (isSqlite) {
       sqliteDb.prepare('DELETE FROM tracking_checkpoints WHERE order_id = ?').run(id);
       sqliteDb.prepare('DELETE FROM orders WHERE id = ?').run(id);
     } else {
       const data = readJsonDb();
-      data.orders = (data.orders || []).filter(o => o.id != id);
-      data.checkpoints = (data.checkpoints || []).filter(c => c.order_id != id);
+      data.orders = data.orders.filter(o => o.id != id);
+      data.checkpoints = data.checkpoints.filter(c => c.order_id != id);
       writeJsonDb(data);
     }
     return true;
